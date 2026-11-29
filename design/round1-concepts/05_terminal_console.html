@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Terminal</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}html,body{width:1440px;height:900px;overflow:hidden}body{font-family:'DejaVu Sans Mono',monospace;background:#0c0f0c;color:#b7f5c0;font-size:12.5px;padding:18px 22px}
+.hd{display:flex;justify-content:space-between;border:1px solid #1f3a24;padding:8px 12px;margin-bottom:12px;color:#6fbf7d}
+.g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.box{border:1px solid #1f3a24;padding:12px;position:relative}
+.box h4{position:absolute;top:-9px;left:10px;background:#0c0f0c;padding:0 6px;color:#3ddc84;font-weight:400}
+.dim{color:#4b7a55}.y{color:#f5d76e}.r{color:#ff6b6b}.c{color:#7fdbff}
+pre{font-family:inherit;white-space:pre;line-height:1.55}
+.big{font-size:40px;color:#3ddc84;line-height:1}
+</style></head><body><div class="hd"><span>integratehub@veer-workspace:~$ <span style="color:#b7f5c0">watch overview --range 14d</span></span><span>● api ok  ● db ok  <span class="y">▲ 1 connector degraded</span>  [⌘K] palette  [?] help</span></div>
+<div class="g" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px">
+<div class="box"><h4>records</h4><div class="big">58</div><span class="dim">+8 vs prev 7d</span></div>
+<div class="box"><h4>unique</h4><div class="big">46</div><span class="dim">dedupe key: lower(email)</span></div>
+<div class="box"><h4>duplicates</h4><div class="big y">12</div><span class="dim">open in review queue</span></div>
+<div class="box"><h4>sync success 7d</h4><div class="big">94.4%</div><span class="dim">17/18 runs</span></div></div>
+<div class="g" style="grid-template-columns:1.2fr 1fr;margin-bottom:12px"><div class="box"><h4>ingest / day</h4><pre>Nov 17  ██████████████████████████████ 6
+Nov 18  ██████████████████████████████ 6
+Nov 19  ██████████████████████████████ 6
+Nov 20  ██████████████████████████████ 6
+Nov 21  ████████████████████░░░░░░░░░░ 4
+Nov 22  ███████████████░░░░░░░░░░░░░░░ 3
+Nov 23  ████████████████████░░░░░░░░░░ 4
+Nov 24  ███████████████░░░░░░░░░░░░░░░ 3
+Nov 25  ████████████████████░░░░░░░░░░ 4
+Nov 26  ████████████████████░░░░░░░░░░ 4
+Nov 27  ████████████████████░░░░░░░░░░ 4
+Nov 28  ███████████████░░░░░░░░░░░░░░░ 3
+Nov 29  ███████████████░░░░░░░░░░░░░░░ 3
+Nov 30  ██████████░░░░░░░░░░░░░░░░░░░░ 2</pre></div>
+<div><div class="box" style="margin-bottom:12px"><h4>connectors</h4><pre><span class="dim">  NAME                     KIND    REC  RATE</span>
+● crm_export_contacts.csv  CSV      38  100.0%
+● Partner API · contacts   REST     12  100.0%
+● Website demo requests    Webhook   8  100.0%
+▲ Legacy reseller feed     REST      0   99.0%</pre></div>
+<div class="box"><h4>field completeness</h4><pre>email       ██████████████████████ 100%
+first_name  ██████████████████████ 100%
+last_name   ██████████████████████ 100%
+company     ██████████████████████ 100%
+role        ██████████████████████ 100%
+phone       ███████████████████░░░ 86%</pre></div></div></div>
+<div class="g" style="grid-template-columns:1.4fr 1fr"><div class="box"><h4>tail -f ingestion.log</h4><pre><span class="dim">[11-30 17:00:12]</span> <span class="c">POST</span> /api/webhooks/3  <span>200</span> accepted dup=1
+<span class="dim">[11-30 16:58:40]</span> <span class="c">POST</span> /api/webhooks/3  <span class="r">401</span> invalid signature
+<span class="dim">[11-29 14:00:03]</span> <span class="c">SYNC</span> legacy-reseller  <span class="r">502</span> upstream 503
+<span class="dim">[11-29 14:12:03]</span> <span class="y">RETRY</span> legacy-reseller scheduled +12m
+<span class="dim">[11-27 17:00:01]</span> <span class="c">SYNC</span> partner-api      <span>200</span> +7 dup=5
+<span class="dim">[11-27 16:41:22]</span> <span class="y">AUDIT</span> connector_secret_rotated by veer
+<span class="dim">[11-24 15:20:10]</span> <span class="c">CSV </span> event_leads_berlin <span>200</span> +10 dup=4
+<span class="dim">[11-20 17:00:00]</span> <span class="c">CSV </span> crm_export         <span>200</span> +23 dup=1</pre></div>
+<div class="box"><h4>copilot</h4><pre><span class="c">&gt;</span> why is legacy-reseller failing?
+<span class="dim">upstream returns 503 since 11-29 14:00.
+0 records ever imported. auto-retry
+with backoff is scheduled (+12m).</span>
+<span class="c">&gt;</span> <span class="y">/retry legacy-reseller</span>   <span class="y">/merge --all</span>
+<span class="c">&gt;</span> █</pre></div></div></body></html>

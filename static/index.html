@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
     />
     <script>
       document.documentElement.dataset.theme =
@@ -18,7 +18,7 @@
           : "light";
     </script>
     <script src="https://unpkg.com/lucide@0.468.0"></script>
-    <link rel="stylesheet" href="/styles.css?v=20261125frost" />
+    <link rel="stylesheet" href="/styles.css?v=20261130bento" />
   </head>
   <body>
     <div class="ambient" aria-hidden="true">
@@ -218,10 +218,23 @@
             <button class="nav-item" data-view="records">
               <i data-lucide="database"></i>Records
             </button>
+            <button class="nav-item" data-view="review">
+              <i data-lucide="git-merge"></i>Review queue<span
+                class="nav-badge nav-badge-warn hidden"
+                id="review-count"
+                >0</span
+              >
+            </button>
+            <button class="nav-item" data-view="quality">
+              <i data-lucide="gauge"></i>Data quality
+            </button>
             <button class="nav-item" data-view="documents">
               <i data-lucide="files"></i>Documents
             </button>
             <p class="nav-label nav-label-spaced">CONNECTIONS</p>
+            <button class="nav-item" data-view="destinations">
+              <i data-lucide="send"></i>Destinations
+            </button>
             <button class="nav-item" data-view="integrations">
               <i data-lucide="blocks"></i>App connections
             </button>
@@ -319,47 +332,28 @@
         </header>
 
         <div class="workspace-content">
-          <section id="view-overview" class="view">
-            <div class="view-heading hero-heading">
+          <section id="view-overview" class="view bento-view">
+            <div class="view-heading bento-heading">
               <div>
                 <p class="kicker">WORKSPACE / <span id="today-label"></span></p>
-                <h1>Hello, <span id="greeting-name">Alex</span><em>.</em></h1>
-                <p class="view-subtitle">
-                  A calmer way to bring every source into focus.
-                </p>
+                <h1 class="bento-title">Hello, <span id="greeting-name">Alex</span></h1>
               </div>
-              <button id="quick-upload" class="button button-primary">
-                <i data-lucide="upload"></i>Import data
-              </button>
-            </div>
-            <div class="studio-prompt">
-              <div class="prompt-orbit">
-                <span></span><span></span><span></span><span></span>
+              <div class="bento-toolbar">
+                <span class="bento-pill">Last 14 days</span>
+                <span class="bento-pill" id="overview-updated"><b class="live-dot"></b>Updating</span>
+                <button
+                  id="refresh-dashboard"
+                  class="icon-button"
+                  type="button"
+                  title="Refresh overview"
+                  aria-label="Refresh overview"
+                >
+                  <i data-lucide="refresh-cw"></i>
+                </button>
+                <button id="quick-upload" class="button button-primary" type="button">
+                  <i data-lucide="upload"></i>Import data
+                </button>
               </div>
-              <div class="prompt-body">
-                <span>How can we help?</span
-                ><small>Ask about your data or start a new connection.</small>
-              </div>
-              <button
-                id="prompt-action"
-                class="icon-button prompt-mic"
-                title="Ask IntegrateHub"
-              >
-                <i data-lucide="mic"></i></button
-              ><button id="prompt-lucky" class="lucky-button">
-                <i data-lucide="sparkles"></i>I'm feeling lucky
-              </button>
-            </div>
-            <div class="quick-chips">
-              <button data-view-target="connectors">
-                <i data-lucide="plug"></i>Build a connector</button
-              ><button data-view-target="documents">
-                <i data-lucide="hard-drive-upload"></i>Import a file</button
-              ><button data-view-target="integrations">
-                <i data-lucide="blocks"></i>Connect an app</button
-              ><button data-view-target="records">
-                <i data-lucide="database"></i>Review records
-              </button>
             </div>
             <section
               id="dashboard-empty-state"
@@ -383,108 +377,99 @@
                 <i data-lucide="plug-zap"></i>Connect your first source
               </button>
             </section>
-            <div class="section-intro">
-              <div>
-                <p class="kicker">OVERVIEW</p>
-                <h2>Your workspace at a glance.</h2>
-              </div>
-              <button class="text-button" data-view-target="records">
-                View data <i data-lucide="arrow-up-right"></i>
-              </button>
-            </div>
-            <div class="metric-grid">
-              <article class="metric-card metric-blue">
-                <span class="metric-top"
-                  ><span>Total records</span
-                  ><i data-lucide="database"></i></span
-                ><strong id="metric-records">--</strong
-                ><small id="metric-records-status"
-                  >Connect a source to begin</small
-                >
+            <div id="attention-bar" class="attention-bar hidden" role="status"></div>
+            <div class="bento-grid">
+              <article class="bento-card bento-accent">
+                <span class="bento-label">Unique contacts</span>
+                <strong class="bento-value" id="metric-unique">--</strong>
+                <span class="bento-base" id="metric-unique-base">&nbsp;</span>
+                <div id="unique-chart" class="bento-bars" role="img" aria-label="Unique contacts over 14 days"></div>
               </article>
-              <article class="metric-card metric-amber">
-                <span class="metric-top"
-                  ><span>Active connectors</span
-                  ><i data-lucide="plug-zap"></i></span
-                ><strong id="metric-connectors">--</strong
-                ><small id="metric-connectors-status"
-                  >Your sources will appear here</small
-                >
+              <article class="bento-card">
+                <span class="bento-label">Records</span>
+                <strong class="bento-value" id="metric-records">--</strong>
+                <span class="bento-base" id="metric-records-status">&nbsp;</span>
+                <div id="records-chart" class="bento-bars" role="img" aria-label="Records created over the last 14 days"></div>
               </article>
-              <article class="metric-card metric-rose">
-                <span class="metric-top"
-                  ><span>Duplicates flagged</span
-                  ><i data-lucide="copy"></i></span
-                ><strong id="metric-duplicates">--</strong
-                ><small id="metric-duplicates-status"
-                  >Nothing needs review yet</small
-                >
+              <aside class="bento-card bento-side">
+                <h2 class="bento-h">New unique · 7 d</h2>
+                <div id="source-chart" class="moved-list"></div>
+                <div class="bento-side-head">
+                  <h2 class="bento-h">Live</h2>
+                  <button class="text-button" data-view-target="audit">All activity <i data-lucide="arrow-up-right"></i></button>
+                </div>
+                <div id="activity-list" class="activity-list bento-feed"></div>
+              </aside>
+              <article class="bento-card">
+                <div class="bento-card-head">
+                  <span class="bento-label">Open duplicates</span>
+                  <button class="text-button" data-view-target="review">Review <i data-lucide="arrow-up-right"></i></button>
+                </div>
+                <strong class="bento-value" id="metric-duplicates">--</strong>
+                <span class="bento-base" id="metric-duplicates-status">&nbsp;</span>
+                <div id="duplicates-chart" class="bento-bars" role="img" aria-label="Duplicates flagged per day"></div>
               </article>
-              <article class="metric-card metric-teal">
-                <span class="metric-top"
-                  ><span>Documents</span><i data-lucide="files"></i></span
-                ><strong id="metric-documents">--</strong
-                ><small id="metric-documents-status"
-                  >Add context for your team</small
-                >
+              <article class="bento-card">
+                <div class="bento-card-head">
+                  <span class="bento-label">Sync success · 7 d</span>
+                  <button class="text-button" data-view-target="connectors">Schedules <i data-lucide="arrow-up-right"></i></button>
+                </div>
+                <strong class="bento-value" id="metric-sync">--</strong>
+                <span class="bento-base" id="metric-sync-base">&nbsp;</span>
+                <div id="sync-ticks" class="tick-bar" role="img" aria-label="Sync success against goal"></div>
+                <div class="tick-foot"><span id="sync-foot"></span><span id="sync-foot-pct" class="tnum"></span></div>
               </article>
             </div>
-            <div class="dashboard-charts">
-              <section class="panel chart-panel">
-                <div class="panel-heading">
-                  <div>
-                    <p class="kicker">RECORD FLOW</p>
-                    <h2>Records over time</h2>
-                  </div>
-                  <span class="chart-range">Last 14 days</span>
+            <div class="bento-row">
+              <article class="bento-card">
+                <div class="bento-card-head">
+                  <h2 class="bento-h">Connectors <span class="bento-count" id="metric-connectors">--</span></h2>
+                  <button class="text-button" data-view-target="connectors">View all <i data-lucide="arrow-up-right"></i></button>
                 </div>
-                <div
-                  id="records-chart"
-                  class="records-chart"
-                  role="img"
-                  aria-label="Records created over the last 14 days"
-                ></div>
-              </section>
-              <section class="panel chart-panel">
-                <div class="panel-heading">
-                  <div>
-                    <p class="kicker">SOURCE MIX</p>
-                    <h2>Records by source</h2>
-                  </div>
-                </div>
-                <div id="source-chart" class="source-chart"></div>
-              </section>
-            </div>
-            <div class="content-grid">
-              <section class="panel">
-                <div class="panel-heading">
-                  <div>
-                    <p class="kicker">DATA SOURCES</p>
-                    <h2>Connector health</h2>
-                  </div>
-                  <button class="text-button" data-view-target="connectors">
-                    View all <i data-lucide="arrow-up-right"></i>
-                  </button>
-                </div>
+                <small id="metric-connectors-status" class="visually-hidden"></small>
                 <div id="connector-health" class="health-list"></div>
-              </section>
-              <section class="panel">
-                <div class="panel-heading">
-                  <div>
-                    <p class="kicker">LIVE FEED</p>
-                    <h2>Recent activity</h2>
-                  </div>
-                  <button
-                    class="icon-button"
-                    title="Refresh activity"
-                    id="refresh-dashboard"
-                  >
-                    <i data-lucide="refresh-cw"></i>
-                  </button>
+              </article>
+              <article class="bento-card">
+                <div class="bento-card-head">
+                  <h2 class="bento-h">Completeness</h2>
+                  <button class="text-button" data-view-target="quality">Goals <i data-lucide="arrow-up-right"></i></button>
                 </div>
-                <div id="activity-list" class="activity-list"></div>
-              </section>
+                <strong class="bento-value bento-value-sm" id="metric-completeness">--</strong>
+                <span class="bento-base" id="metric-completeness-base">&nbsp;</span>
+                <div id="field-bars" class="field-bars"></div>
+              </article>
+              <article class="bento-card">
+                <div class="bento-card-head">
+                  <h2 class="bento-h">Pipeline · 14 d</h2>
+                  <button class="text-button" data-view-target="destinations">Destinations <i data-lucide="arrow-up-right"></i></button>
+                </div>
+                <div id="overview-funnel" class="mini-funnel"></div>
+                <div class="bento-foot">
+                  <span>Documents <b id="metric-documents" class="tnum">--</b></span>
+                  <small id="metric-documents-status" class="visually-hidden"></small>
+                  <button class="text-button" data-view-target="documents">Library <i data-lucide="arrow-up-right"></i></button>
+                </div>
+              </article>
             </div>
+            <section class="bento-card assistant-card">
+              <div class="assistant-row">
+                <span class="assistant-mark"><i data-lucide="sparkles"></i></span>
+                <label class="assistant-input">
+                  <span class="visually-hidden">Ask IntegrateHub</span>
+                  <input id="assistant-input" maxlength="2000" placeholder="Ask about records, duplicates or connectors" autocomplete="off" />
+                </label>
+                <button id="prompt-action" class="button button-primary" type="button">Ask</button>
+                <button id="prompt-lucky" class="button button-secondary" type="button">
+                  <i data-lucide="plug"></i>Connect a source
+                </button>
+              </div>
+              <div class="assistant-chips">
+                <button type="button" data-ask="How many duplicates need review?">Duplicates to review</button>
+                <button type="button" data-ask="Which connectors are failing?">Failing connectors</button>
+                <button type="button" data-ask="How many records do we have?">Record count</button>
+              </div>
+              <p id="assistant-answer" class="assistant-answer hidden" aria-live="polite"></p>
+            </section>
           </section>
 
           <section id="view-connectors" class="view hidden">
@@ -533,6 +518,16 @@
                 </div>
               </div>
               <div id="connectors-table" class="data-table"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="kicker">RELIABILITY</p>
+                  <h2>Schedules &amp; uptime</h2>
+                </div>
+                <span class="chart-range">Last 30 days</span>
+              </div>
+              <div id="uptime-list" class="uptime-list"></div>
             </section>
             <section class="panel connector-destinations-panel">
               <div class="panel-heading">
@@ -915,6 +910,100 @@
             </details>
           </section>
 
+          <section id="view-review" class="view hidden">
+            <div class="view-heading">
+              <div>
+                <p class="kicker">DATA HYGIENE</p>
+                <h1>Review queue</h1>
+                <p class="view-subtitle">Compare duplicates side by side and merge them into one contact.</p>
+              </div>
+              <button id="auto-merge" class="button button-primary" type="button">
+                <i data-lucide="git-merge"></i>Merge exact matches
+              </button>
+            </div>
+            <div class="review-stats">
+              <article class="bento-card"><span class="bento-label">Open</span><strong class="bento-value" id="review-open">--</strong></article>
+              <article class="bento-card"><span class="bento-label">Exact matches</span><strong class="bento-value" id="review-exact">--</strong></article>
+              <article class="bento-card"><span class="bento-label">Need a decision</span><strong class="bento-value" id="review-conflict">--</strong></article>
+              <article class="bento-card"><span class="bento-label">Merged · 7 d</span><strong class="bento-value" id="review-merged">--</strong></article>
+            </div>
+            <div class="review-layout">
+              <section class="bento-card review-list-card">
+                <div class="seg-tabs" role="tablist" aria-label="Filter duplicates">
+                  <button class="active" type="button" data-review-filter="all">All</button>
+                  <button type="button" data-review-filter="exact">Exact</button>
+                  <button type="button" data-review-filter="conflict">Conflicts</button>
+                </div>
+                <div id="review-list" class="review-list"></div>
+              </section>
+              <section class="bento-card review-detail" id="review-detail" aria-live="polite"></section>
+            </div>
+          </section>
+
+          <section id="view-quality" class="view hidden">
+            <div class="view-heading">
+              <div>
+                <p class="kicker">GOALS &amp; ALERTS</p>
+                <h1>Data quality</h1>
+                <p class="view-subtitle">Targets for clean data, and who hears about it when they slip.</p>
+              </div>
+            </div>
+            <div id="goal-tiles" class="goal-grid"></div>
+            <div class="bento-row bento-row-2">
+              <section class="bento-card">
+                <div class="bento-card-head"><h2 class="bento-h">Completeness by field</h2><span class="bento-base" id="field-goal-label"></span></div>
+                <div id="quality-fields" class="field-bars field-bars-lg"></div>
+              </section>
+              <section class="bento-card admin-control">
+                <h2 class="bento-h">Goals</h2>
+                <form id="goals-form" class="goals-form">
+                  <label>Completeness at least (%)<input id="goal-completeness" type="number" min="0" max="100" step="0.1" required /></label>
+                  <label>Duplicate rate at most (%)<input id="goal-duplicates" type="number" min="0" max="100" step="0.1" required /></label>
+                  <label>Sync success at least (%)<input id="goal-sync" type="number" min="0" max="100" step="0.1" required /></label>
+                  <button class="button button-primary" type="submit"><i data-lucide="save"></i>Save goals</button>
+                </form>
+              </section>
+            </div>
+            <section class="bento-card">
+              <div class="bento-card-head"><h2 class="bento-h">Alert rules</h2><span class="bento-base">Slack, webhook or email</span></div>
+              <form id="alert-form" class="alert-form admin-control">
+                <label>Name<input id="alert-name" maxlength="80" placeholder="Feed down to #data-ops" required /></label>
+                <label>When<select id="alert-metric">
+                  <option value="connector_failed">A connector sync fails</option>
+                  <option value="duplicate_rate">Duplicate rate goes above</option>
+                  <option value="completeness">Completeness drops below</option>
+                  <option value="sync_success">Sync success drops below</option>
+                </select></label>
+                <label id="alert-threshold-field" class="hidden">Threshold (%)<input id="alert-threshold" type="number" min="0" max="100" step="0.1" /></label>
+                <label>Send to<select id="alert-channel">
+                  <option value="slack">Slack channel</option>
+                  <option value="webhook">Webhook URL</option>
+                  <option value="email">Email</option>
+                </select></label>
+                <label>Target<input id="alert-target" maxlength="300" placeholder="#data-ops" required /></label>
+                <button class="button button-primary" type="submit"><i data-lucide="bell-plus"></i>Add rule</button>
+              </form>
+              <div id="alert-rules" class="rule-list"></div>
+              <h3 class="sub-h">Recent alerts</h3>
+              <div id="alert-events" class="event-list"></div>
+            </section>
+          </section>
+
+          <section id="view-destinations" class="view hidden">
+            <div class="view-heading">
+              <div>
+                <p class="kicker">DELIVERY</p>
+                <h1>Destinations</h1>
+                <p class="view-subtitle">Push clean, unique contacts into the tools your team uses.</p>
+              </div>
+            </div>
+            <section class="bento-card">
+              <div class="bento-card-head"><h2 class="bento-h">Pipeline · 14 d</h2><span class="bento-base">received → delivered</span></div>
+              <div id="destinations-funnel" class="funnel"></div>
+            </section>
+            <div id="destination-cards" class="destination-grid"></div>
+          </section>
+
           <section id="view-settings" class="view hidden">
             <div class="view-heading">
               <div>
@@ -1203,6 +1292,7 @@
         </form>
       </div>
     </div>
-    <script src="/app.js?v=20261125frost"></script>
+    <script src="/app.js?v=20261130bento"></script>
+    <script src="/features.js?v=20261130bento"></script>
   </body>
 </html>

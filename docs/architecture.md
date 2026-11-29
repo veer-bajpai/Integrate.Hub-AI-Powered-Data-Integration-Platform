@@ -63,3 +63,11 @@ The response is cached per user in a single-process dictionary for 30 seconds. T
 The browser font stack requests SF Pro first, then platform system fonts, Segoe UI, and generic sans-serif. SF Pro is available on Apple platforms but may fall back on Windows systems without that font installed.
 
 The sign-in/register view is split-screen with inline field errors, a registration password hint, and a Google sign-in placeholder. Existing login/register API inputs and outputs remain unchanged. V2 messaging, notifications, and kanban features are not part of this implementation.
+
+## v2.1 features
+
+- **Scheduler.** `scheduler_loop` starts with the app (`SCHEDULER_ENABLED=1`) and wakes every 30 s. It runs REST connectors whose `next_sync_at` is due through `run_rest_sync`, the same function the Sync button uses, and every 5 minutes evaluates metric alert rules. A failed sync sets `retry_count` and a backoff `next_sync_at` (5 min × 2^(n−1), max 12 h, 5 retries); success resets it and schedules the next interval run.
+- **Review queue.** Records keep their `duplicate` status until someone resolves them: `merged` (with `merged_into` pointing at the kept record) or `kept`. Unique contacts are records in `valid` or `kept`. Auto-merge only merges duplicates with no conflicting values (email casing is not a conflict).
+- **Quality and alerts.** `quality_snapshot` computes per-field completeness over unique contacts (canonical field names plus common aliases), duplicate rate over all records and 7-day sync success from `ingestion_logs`. `alert_rules` define metric, threshold, channel and target; `alert_events` stores every attempt with its delivery result. Metric alerts have a 6-hour cooldown.
+- **Destinations.** `destination_deliveries` stores one row per record and attempt, so a push only sends records without a successful delivery to that destination. HubSpot uses `crm/v3/objects/contacts/batch/upsert` keyed on email; Google Sheets appends rows; REST posts `{"records": [...]}`. A 401 from HubSpot or Google triggers one token refresh.
+- **Rejected webhooks** are now written to `ingestion_logs` with status `rejected`, so the funnel and uptime can count them.

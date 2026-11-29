@@ -218,6 +218,9 @@ function navigate(view) {
     team: "Team & Roles",
     audit: "Audit Log",
     automation: "AI & Automation",
+    review: "Review queue",
+    quality: "Data quality",
+    destinations: "Destinations",
   };
   $("#page-title").textContent =
     titles[view] || view[0].toUpperCase() + view.slice(1);
@@ -229,6 +232,10 @@ function navigate(view) {
   if (view === "audit") loadAudit();
   if (view === "automation") loadAISettings();
   if (view === "settings") loadProfile();
+  if (view === "connectors") window.loadUptime?.();
+  if (view === "review") window.loadReview?.();
+  if (view === "quality") window.loadQuality?.();
+  if (view === "destinations") window.loadDestinations?.();
   icons();
 }
 function emptyStateMarkup(icon, title, copy, target, action) {
@@ -407,13 +414,13 @@ async function loadWorkspace() {
   try {
     await loadWorkspaces();
     state.dashboard = await api("/api/dashboard");
-    state.dashboardStats = await loadDashboardStats();
     state.profile = await api("/api/profile");
     renderMetrics(state.dashboard.metrics, state.dashboard.user);
-    renderDashboardCharts(state.dashboardStats);
     renderHealth(state.dashboard.connectors);
     await loadActivityFeed();
     await loadConnectors();
+    await window.loadOverview?.();
+    if (state.view !== "overview") navigate(state.view);
   } catch (error) {
     toast(error.message, true);
     if (error.message.includes("Authentication")) {
@@ -1370,9 +1377,7 @@ documentInput.addEventListener("change", () =>
 $("#refresh-dashboard").addEventListener("click", loadWorkspace);
 $("#refresh-audit").addEventListener("click", loadAudit);
 $("#prompt-lucky").addEventListener("click", () => navigate("connectors"));
-$("#prompt-action").addEventListener("click", () =>
-  toast("Ask IntegrateHub from the assistant endpoint in your workspace API."),
-);
+$("#prompt-action").addEventListener("click", () => window.askAssistant?.());
 applyTheme(state.theme);
 if (state.token) showApp();
 else showAuth();

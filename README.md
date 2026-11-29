@@ -18,6 +18,11 @@ The AI layer is deliberately optional. When `GEMINI_API_KEY` is configured, Gemi
 - **Document library controls:** upload, download, and delete workspace documents from the browser library.
 - **Account profile:** edit name and optional title, manage a circular JPG/PNG avatar with drag-and-drop upload/removal, and change the account password from Settings.
 - **Browser UI:** split-screen sign-in/register experience with inline validation, a branded dashboard, guided empty states, responsive navigation, and progressive disclosure for advanced controls.
+- **Bento overview (v2.1):** unique contacts, records, open duplicates and 7-day sync success, each with its own 14-day chart and a "compared to" baseline, plus new-unique-by-source, a live feed, connector health, completeness and a received → delivered pipeline. Problems surface as attention chips with a link to fix them.
+- **Duplicate review + merge (v2.1):** a review queue compares each duplicate with the record it matched, field by field. Merge with per-field choices, keep both, or merge every exact match (no conflicting values) in one click. Merges are audited.
+- **Sync schedules + auto-retry (v2.1):** REST connectors can sync every 15 min to daily. A failed sync retries with exponential backoff (5 min doubling, capped at 12 h, up to 5 retries) and the Connectors view shows 30 days of daily uptime per source.
+- **Data-quality goals + alerts (v2.1):** per-field completeness, duplicate rate and sync success against workspace goals, with alert rules that post to Slack, a webhook URL or email.
+- **Destination push (v2.1):** push unique contacts to HubSpot (batch upsert on email), Google Sheets (append rows) or any REST endpoint, with per-record delivery tracking so nothing is sent twice.
 - **Local-first storage:** SQLite and a mounted uploads directory keep the project easy to run locally and with Docker.
 - **Inspectable API:** FastAPI publishes interactive OpenAPI documentation at `/docs`.
 
@@ -172,6 +177,9 @@ Copy `.env.example` to `.env` before starting the server:
 | `SLACK_CLIENT_ID` / `SLACK_CLIENT_SECRET`     | empty                        | Slack OAuth credentials for Slack sign-in.                                                                             |
 | `HUBSPOT_CLIENT_ID` / `HUBSPOT_CLIENT_SECRET` | empty                        | HubSpot OAuth credentials for HubSpot sign-in.                                                                         |
 
+| `SCHEDULER_ENABLED`                           | `1`                          | Runs the in-process scheduler for scheduled syncs, retries and metric alerts. Set `0` for scripts and tests.           |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` / `SMTP_FROM` | empty | Email alert delivery. Without `SMTP_HOST`, email alerts are recorded as "not sent: SMTP is not configured". |
+
 Never commit `.env`, database files, or uploaded documents. They are ignored by the repository's `.gitignore`.
 
 ### Enable real app sign-in
@@ -209,6 +217,12 @@ Authentication uses `Authorization: Bearer <token>` except for webhook ingestion
 | Saved views     | `GET/POST /api/records/saved-views`, `DELETE /api/records/saved-views/{id}`                                      |
 | Documents       | `GET/POST /api/documents`, `GET /api/documents/{id}/download`, `DELETE /api/documents/{id}`                      |
 | App connections | `GET /api/integrations`, `POST /api/integrations/{id}`                                                           |
+| Overview        | `GET /api/overview`, `GET /api/funnel?days=14`                                                                   |
+| Schedules       | `PATCH /api/connectors/{id}/schedule`, `GET /api/connectors/uptime?days=30`                                       |
+| Review queue    | `GET /api/review/duplicates`, `POST /api/review/duplicates/{id}/merge`, `POST /api/review/duplicates/{id}/keep`, `POST /api/review/auto-merge` |
+| Data quality    | `GET /api/quality`, `PATCH /api/workspaces/{id}/quality-goals`                                                   |
+| Alerts          | `GET/POST /api/alert-rules`, `DELETE /api/alert-rules/{id}`, `POST /api/alert-rules/{id}/test`                    |
+| Destinations    | `GET /api/destinations`, `PATCH /api/destinations/{id}/config`, `POST /api/destinations/{id}/push`                |
 
 `POST /api/workspaces/{id}/audit-log/webhook-replay` records an administrator-reported replay event and stores its explicit `already_idempotent` value. It does not execute or reprocess webhook payloads; the existing webhook ingestion contract and implementation remain unchanged. Gemini mapping uses a stable SHA-256 workspace bucket against the configured rollout percentage, with a workspace-level kill switch; excluded workspaces use the local fallback.
 
@@ -280,7 +294,9 @@ The second command should print `{'status': 'ok', 'database': 'connected'}` and 
 - The in-memory stats cache is single-process only; multiple API workers would need a shared cache or accept independent 30-second results.
 - The stats endpoint scopes by user ID, while most CRM APIs use workspace membership. Users in multiple workspaces currently receive stats across their own records/connectors rather than the selected workspace.
 - `sync_volume_by_connector.last_7_days` counts ingestion-log events when available, not imported records; it falls back to the current connector record total when no recent logs exist.
-- The app catalog records connection state; Slack, HubSpot, and Google Sheets delivery is not implemented yet.
+- Destination push to HubSpot and Google Sheets needs a connected OAuth app; the Google Sheets scope requested at connect time must include spreadsheets, and the spreadsheet ID is set on the Destinations page. Pushes are manual (a button), not scheduled.
+- The scheduler runs inside the API process. With several Uvicorn workers each worker would run it; keep one worker or set `SCHEDULER_ENABLED=0` on all but one.
+- Slack alerts use the Slack app connected under App connections and need its `chat:write` scope; the bot must be invited to the target channel.
 - CSV ingestion parses UTF-8 CSV and performs email-based duplicate detection, but does not provide a full schema validation report.
 - Gemini requests are made synchronously inside API handlers and fall back on provider errors.
 - API clients must store JWTs securely; production deployments should consider an HttpOnly cookie flow for browser clients.
