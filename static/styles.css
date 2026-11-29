@@ -3462,3 +3462,17 @@ h1, .bento-title, .bento-value, .goal-num, .bento-h { font-family: var(--font-di
 .account-menu button:hover, .account-menu button:focus-visible { background: var(--glass-soft) !important; }
 .account-menu svg { width: 15px !important; color: var(--text-2); }
 .account-menu .hidden { display: none !important; }
+
+/* ---------- Show / hide password ---------- */
+.password-wrap { position: relative; display: block; width: 100%; }
+.password-wrap input { width: 100%; padding-right: 46px !important; }
+.password-toggle {
+  position: absolute; top: 50%; right: 6px; display: grid; place-items: center; width: 34px; height: 34px;
+  padding: 0; border: 0; border-radius: 9px; background: transparent; color: var(--text-3); transform: translateY(-50%);
+}
+.password-toggle:hover { background: var(--glass-soft); color: var(--text); }
+.password-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.password-toggle svg { width: 18px; height: 18px; }
+.password-form .password-wrap input, .profile-form .password-wrap input { margin-top: 0; }
+.password-form label > .password-wrap { margin-top: 7px; }
+.caps-hint { display: block; margin-top: 4px; color: var(--warn); font-size: 11.5px; font-weight: 500; }

@@ -687,3 +687,59 @@ document.addEventListener("click", (event) => {
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeAccountMenu();
 });
+
+/* ------------------------------------------------------------------ show / hide password
+   Adds an eye button to every password field (sign-in, sign-up, change password) and a
+   Caps Lock hint, the most common reason a correct password is rejected. */
+function addPasswordToggles() {
+  $$('input[type="password"]').forEach((input) => {
+    if (input.closest(".password-wrap")) return;
+    const wrap = document.createElement("span");
+    wrap.className = "password-wrap";
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "password-toggle";
+    button.setAttribute("aria-label", "Show password");
+    button.setAttribute("title", "Show password");
+    button.innerHTML = '<i data-lucide="eye"></i>';
+    button.addEventListener("click", () => {
+      const showing = input.type === "text";
+      input.type = showing ? "password" : "text";
+      const label = showing ? "Show password" : "Hide password";
+      button.setAttribute("aria-label", label);
+      button.setAttribute("title", label);
+      button.setAttribute("aria-pressed", String(!showing));
+      button.innerHTML = `<i data-lucide="${showing ? "eye" : "eye-off"}"></i>`;
+      icons();
+      input.focus();
+    });
+    wrap.appendChild(button);
+    const caps = document.createElement("small");
+    caps.className = "caps-hint hidden";
+    caps.textContent = "Caps Lock is on";
+    wrap.after(caps);
+    const checkCaps = (event) => caps.classList.toggle("hidden", !event.getModifierState?.("CapsLock"));
+    input.addEventListener("keydown", checkCaps);
+    input.addEventListener("keyup", checkCaps);
+    input.addEventListener("blur", () => caps.classList.add("hidden"));
+  });
+  icons();
+}
+/* Hide the password again after a form is submitted, reset or closed. */
+document.addEventListener("submit", () => {
+  setTimeout(() => {
+    $$(".password-wrap input").forEach((input) => {
+      if (input.type === "text" && !document.activeElement?.isSameNode(input)) {
+        input.type = "password";
+        const button = input.parentNode.querySelector(".password-toggle");
+        button.innerHTML = '<i data-lucide="eye"></i>';
+        button.setAttribute("aria-label", "Show password");
+        button.setAttribute("aria-pressed", "false");
+      }
+    });
+    icons();
+  }, 0);
+});
+addPasswordToggles();
