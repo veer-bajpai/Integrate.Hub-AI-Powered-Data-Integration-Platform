@@ -609,3 +609,81 @@ $("#assistant-input").addEventListener("keydown", (event) => {
 });
 
 Object.assign(window, { loadOverview, loadReview, loadQuality, loadDestinations, loadUptime, askAssistant });
+
+/* ------------------------------------------------------------------ profile photo from the sidebar
+   Click the avatar next to your name (or the topbar avatar) to pick a photo. It uses the same
+   center-crop and the same /api/profile endpoint as Settings, but saves with the stored name and
+   title, so it works without opening Settings first. */
+async function savePhoto(avatarData) {
+  const profile = state.profile || (await api("/api/profile"));
+  state.profile = await api("/api/profile", {
+    method: "PUT",
+    body: JSON.stringify({ name: profile.name, title: profile.title || "", avatar_data: avatarData }),
+  });
+  ["#user-avatar", "#top-avatar", "#profile-avatar"].forEach((selector) => renderAvatar($(selector), state.profile));
+  $("#remove-profile-photo")?.classList.toggle("hidden", !state.profile.avatar_data);
+  $("#account-remove-photo").classList.toggle("hidden", !state.profile.avatar_data);
+}
+
+async function pickSidebarPhoto(file) {
+  if (!file) return;
+  const problem = photoProblem(file);
+  if (problem) return toast(problem, true);
+  try {
+    await savePhoto(await cropProfilePhoto(file));
+    toast("Profile photo updated");
+  } catch (error) {
+    toast(error.message || "Profile photo could not be read", true);
+  }
+}
+
+function closeAccountMenu() {
+  $("#account-menu").classList.add("hidden");
+  $("#account-menu-button").setAttribute("aria-expanded", "false");
+}
+
+$("#change-photo").addEventListener("click", () => $("#sidebar-photo-input").click());
+$("#top-avatar-button").addEventListener("click", () => $("#sidebar-photo-input").click());
+$("#sidebar-photo-input").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  await pickSidebarPhoto(file);
+});
+["dragover", "dragleave", "drop"].forEach((type) =>
+  $("#change-photo").addEventListener(type, async (event) => {
+    event.preventDefault();
+    $("#change-photo").classList.toggle("dragging", type === "dragover");
+    if (type === "drop") await pickSidebarPhoto(event.dataTransfer.files[0]);
+  }),
+);
+$("#account-menu-button").addEventListener("click", (event) => {
+  event.stopPropagation();
+  const menu = $("#account-menu");
+  const opening = menu.classList.contains("hidden");
+  $("#account-remove-photo").classList.toggle("hidden", !state.profile?.avatar_data);
+  menu.classList.toggle("hidden", !opening);
+  $("#account-menu-button").setAttribute("aria-expanded", String(opening));
+  if (opening) menu.querySelector("button:not(.hidden)")?.focus();
+  icons();
+});
+$("#account-menu").addEventListener("click", async (event) => {
+  const item = event.target.closest("[data-account]");
+  if (!item) return;
+  closeAccountMenu();
+  if (item.dataset.account === "photo") $("#sidebar-photo-input").click();
+  if (item.dataset.account === "settings") navigate("settings");
+  if (item.dataset.account === "remove-photo") {
+    try {
+      await savePhoto(null);
+      toast("Profile photo removed");
+    } catch (error) {
+      toast(error.message, true);
+    }
+  }
+});
+document.addEventListener("click", (event) => {
+  if (!event.target.closest(".user-row")) closeAccountMenu();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeAccountMenu();
+});

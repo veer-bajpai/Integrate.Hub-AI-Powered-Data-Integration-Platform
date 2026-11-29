@@ -157,52 +157,58 @@ async function saveProfile(avatarData = state.profile?.avatar_data || null) {
     toast(error.message, true);
   }
 }
+const PHOTO_MAX_BYTES = 25 * 1024 * 1024;
+const PHOTO_EXTENSIONS = /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|tiff?)$/i;
+/* Profile photos: any image the browser can open (JPG, PNG, WebP, GIF, BMP, AVIF...), up to
+   25 MB. Anything that is not an image is refused. The photo is cropped to a 512 px square JPEG
+   in the browser, so the server still only ever receives a small JPEG. */
+function photoProblem(file) {
+  if (!file) return "No file selected";
+  const isImage = file.type ? file.type.startsWith("image/") : PHOTO_EXTENSIONS.test(file.name);
+  if (!isImage) return "Only photos can be used as a profile picture";
+  if (file.size > PHOTO_MAX_BYTES) return "Choose a photo smaller than 25 MB";
+  return null;
+}
 function cropProfilePhoto(file) {
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const image = new Image();
-      image.onload = () => {
-        const side = Math.min(image.naturalWidth, image.naturalHeight);
-        const canvas = document.createElement("canvas");
-        canvas.width = 512;
-        canvas.height = 512;
-        canvas
-          .getContext("2d")
-          .drawImage(
-            image,
-            (image.naturalWidth - side) / 2,
-            (image.naturalHeight - side) / 2,
-            side,
-            side,
-            0,
-            0,
-            512,
-            512,
-          );
-        resolve(canvas.toDataURL("image/jpeg", 0.88));
-      };
-      image.onerror = reject;
-      image.src = reader.result;
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      const side = Math.min(image.naturalWidth, image.naturalHeight);
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 512;
+      const context = canvas.getContext("2d");
+      context.fillStyle = "#ffffff"; // transparent PNG/WebP areas become white, not black
+      context.fillRect(0, 0, 512, 512);
+      context.drawImage(image, (image.naturalWidth - side) / 2, (image.naturalHeight - side) / 2, side, side, 0, 0, 512, 512);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL("image/jpeg", 0.88));
     };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(
+        new Error(
+          /\.(heic|heif)$/i.test(file.name) || /hei[cf]/i.test(file.type)
+            ? "This browser can't open HEIC photos. Save it as JPG (on iPhone: Settings → Camera → Formats → Most Compatible) and try again"
+            : "This photo couldn't be opened. Try a JPG or PNG",
+        ),
+      );
+    };
+    image.src = url;
   });
 }
 async function handleProfilePhoto(file) {
   if (!file) return;
-  if (!file.type.match(/^image\/(jpeg|png)$/)) {
-    toast("Choose a JPG or PNG image", true);
-    return;
-  }
-  if (file.size > 5 * 1024 * 1024) {
-    toast("Profile photo must be 5MB or smaller", true);
+  const problem = photoProblem(file);
+  if (problem) {
+    toast(problem, true);
     return;
   }
   try {
     await saveProfile(await cropProfilePhoto(file));
-  } catch {
-    toast("Profile photo could not be read", true);
+  } catch (error) {
+    toast(error.message || "Profile photo could not be read", true);
   }
 }
 function navigate(view) {

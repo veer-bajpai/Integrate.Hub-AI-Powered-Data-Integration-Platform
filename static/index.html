@@ -18,7 +18,7 @@
           : "light";
     </script>
     <script src="https://unpkg.com/lucide@0.468.0"></script>
-    <link rel="stylesheet" href="/styles.css?v=20261130bento" />
+    <link rel="stylesheet" href="/styles.css?v=20261130photo" />
   </head>
   <body>
     <div class="ambient" aria-hidden="true">
@@ -34,24 +34,27 @@
           ><span>IntegrateHub</span>
         </div>
         <div class="visual-copy">
-          <p class="kicker">YOUR AI DATA WORKSPACE</p>
-          <h1>Connect your data in one place.</h1>
-          <p>Bring in data, keep it clean, and help your team move faster.</p>
-          <div class="visual-features">
-            <span><i data-lucide="plug-zap"></i>CSV · Webhook · REST</span>
-            <span><i data-lucide="copy-check"></i>Duplicate detection</span>
-            <span><i data-lucide="sparkles"></i>AI field mapping</span>
-          </div>
-          <div class="visual-signal">
-            <span class="signal-live"><b></b> WORKSPACE STATUS</span
-            ><strong>Your workspace is ready</strong
-            ><span class="signal-arrow"
-              ><i data-lucide="arrow-up-right"></i
-            ></span>
+          <h1>Every source, one clean contact list.</h1>
+          <div class="auth-tiles">
+            <div class="auth-tile">
+              <i data-lucide="plug-zap"></i>
+              <strong>CSV · Webhook · REST</strong>
+              <small>Bring in any source</small>
+            </div>
+            <div class="auth-tile">
+              <i data-lucide="git-merge"></i>
+              <strong>Duplicates caught</strong>
+              <small>Matched on email, reviewed before merging</small>
+            </div>
+            <div class="auth-tile">
+              <i data-lucide="send"></i>
+              <strong>Delivered</strong>
+              <small>HubSpot, Google Sheets or your API</small>
+            </div>
           </div>
         </div>
         <div class="visual-foot">
-          <span>AI-assisted operations</span><span>INTEGRATEHUB / 02</span>
+          <span>CSV · WEBHOOK · REST</span><span>INTEGRATEHUB</span>
         </div>
       </section>
       <section class="auth-panel">
@@ -275,13 +278,37 @@
             <i data-lucide="log-out"></i>Sign out
           </button>
           <div class="user-row">
-            <span class="user-avatar" id="user-avatar">AM</span
-            ><span
+            <button
+              type="button"
+              class="avatar-button"
+              id="change-photo"
+              title="Change profile photo"
+              aria-label="Change profile photo"
+            >
+              <span class="user-avatar" id="user-avatar">AM</span
+              ><span class="avatar-cam" aria-hidden="true"
+                ><i data-lucide="camera"></i
+              ></span>
+            </button>
+            <span
               ><strong id="user-name">Alex Morgan</strong
               ><small id="user-role">Owner</small></span
-            ><button type="button" title="Account menu">
+            ><button
+              type="button"
+              id="account-menu-button"
+              title="Account menu"
+              aria-label="Account menu"
+              aria-haspopup="menu"
+              aria-expanded="false"
+            >
               <i data-lucide="more-horizontal"></i>
             </button>
+            <div id="account-menu" class="account-menu hidden" role="menu">
+              <button type="button" role="menuitem" data-account="photo"><i data-lucide="camera"></i>Change photo</button>
+              <button type="button" role="menuitem" data-account="remove-photo" id="account-remove-photo"><i data-lucide="image-off"></i>Remove photo</button>
+              <button type="button" role="menuitem" data-account="settings"><i data-lucide="settings-2"></i>Profile settings</button>
+            </div>
+            <input id="sidebar-photo-input" type="file" accept="image/*" hidden />
           </div>
         </div>
       </aside>
@@ -327,7 +354,7 @@
               <i data-lucide="moon"></i></button
             ><button class="icon-button" title="Notifications">
               <i data-lucide="bell"></i></button
-            ><span class="top-avatar" id="top-avatar">AM</span>
+            ><button type="button" class="top-avatar-button" id="top-avatar-button" title="Change profile photo" aria-label="Change profile photo"><span class="top-avatar" id="top-avatar">AM</span></button>
           </div>
         </header>
 
@@ -1032,7 +1059,7 @@
                     <input
                       id="profile-photo-input"
                       type="file"
-                      accept="image/jpeg,image/png"
+                      accept="image/*"
                       hidden
                     />
                     <button
@@ -1049,7 +1076,7 @@
                     >
                       Remove photo
                     </button>
-                    <small>JPG or PNG, up to 5MB</small>
+                    <small>Any photo · JPG, PNG, WebP, GIF · up to 25 MB</small>
                   </div>
                 </div>
                 <form id="profile-form" class="profile-form">
@@ -1292,7 +1319,7 @@
         </form>
       </div>
     </div>
-    <script src="/app.js?v=20261130bento"></script>
-    <script src="/features.js?v=20261130bento"></script>
+    <script src="/app.js?v=20261130photo"></script>
+    <script src="/features.js?v=20261130photo"></script>
   </body>
 </html>

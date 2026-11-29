@@ -3418,3 +3418,47 @@ h1, .bento-title, .bento-value, .goal-num, .bento-h { font-family: var(--font-di
 .sidebar-top { flex: 1; min-height: 0; overflow-y: auto; }
 @media (max-height: 1000px) { .upgrade-card { display: none; } }
 @media (max-width: 640px) { .bento-heading { align-items: flex-start; } }
+
+/* ---------- Sign-in: L1 "Bento Split" ---------- */
+.auth-visual { background: var(--accent); border: 0; color: #fff; box-shadow: none; }
+:root[data-theme="dark"] .auth-visual { background: #2a3f9e; }
+.auth-visual::before { display: none; }
+.auth-visual .brand { color: #fff; }
+.auth-visual .brand-mark { background: #fff; color: var(--accent); }
+:root[data-theme="dark"] .auth-visual .brand-mark { color: #2a3f9e; }
+.visual-copy h1 { color: #fff; font-family: var(--font-display); font-weight: 600; font-size: clamp(38px, 4vw, 54px); max-width: 600px; }
+.auth-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 32px; }
+.auth-tile { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 18px; background: rgba(255, 255, 255, 0.1); }
+.auth-tile svg { width: 20px; height: 20px; margin-bottom: 6px; color: #fff; }
+.auth-tile strong { font-size: 14px; font-weight: 600; }
+.auth-tile small { color: rgba(255, 255, 255, 0.75); font-size: 12.5px; line-height: 1.4; }
+.visual-foot { color: rgba(255, 255, 255, 0.7); }
+.auth-card { border-radius: 28px; box-shadow: var(--shadow); }
+.auth-card h2 { font-family: var(--font-display); font-weight: 600; }
+.auth-form input { border-radius: 12px; }
+@media (max-width: 1100px) { .auth-tiles { grid-template-columns: 1fr; } }
+
+/* ---------- Profile photo from the sidebar ---------- */
+.user-row { position: relative; }
+.avatar-button, .top-avatar-button { position: relative; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; }
+.avatar-button .user-avatar { display: grid; }
+.avatar-cam {
+  position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 18px; height: 18px;
+  border: 2px solid var(--glass); border-radius: 50%; background: var(--accent); color: #fff; opacity: 0; transition: opacity 0.15s ease;
+}
+.avatar-cam svg { width: 10px; height: 10px; }
+.avatar-button:hover .avatar-cam, .avatar-button:focus-visible .avatar-cam, .avatar-button.dragging .avatar-cam { opacity: 1; }
+.avatar-button.dragging .user-avatar { box-shadow: 0 0 0 3px var(--accent-ring); }
+.top-avatar-button:hover .top-avatar { box-shadow: 0 0 0 3px var(--accent-ring); }
+@media (hover: none) { .avatar-cam { opacity: 1; } }
+.account-menu {
+  position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 40; display: flex; flex-direction: column; min-width: 190px; padding: 6px;
+  border: 1px solid var(--glass-border); border-radius: 14px; background: var(--glass-strong); box-shadow: var(--shadow-lg);
+}
+.account-menu button {
+  display: flex !important; align-items: center; gap: 10px; width: 100% !important; height: auto !important; padding: 9px 10px !important;
+  border-radius: 9px !important; color: var(--text) !important; font-size: 13px; text-align: left;
+}
+.account-menu button:hover, .account-menu button:focus-visible { background: var(--glass-soft) !important; }
+.account-menu svg { width: 15px !important; color: var(--text-2); }
+.account-menu .hidden { display: none !important; }
